@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventaris Toko Retail</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        background: #f5f5f5;
+        color: #333;
+        margin: 0;
+        padding: 0;
+      }
+      .header {
+        background: #2c6fad;
+        color: white;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .header h1 {
+        font-size: 18px;
+        margin: 0;
+      }
+      .nav {
+        background: white;
+        border-bottom: 2px solid #ddd;
+        padding: 0 20px;
+        display: flex;
+        gap: 4px;
+      }
+      .nav button {
+        padding: 10px 18px;
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-size: 13px;
+        color: #555;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -2px;
+      }
+      .nav button:hover {
+        color: #2c6fad;
+      }
+      .nav button.active {
+        color: #2c6fad;
+        border-bottom-color: #2c6fad;
+        font-weight: bold;
+      }
+      .content {
+        padding: 20px;
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+      }
+      .box {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 16px;
+        margin-bottom: 18px;
+      }
+      .box h3 {
+        margin: 0 0 14px 0;
+        font-size: 14px;
+        color: #2c6fad;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 8px;
+      }
+      .alert-danger {
+        background: #fff3f3;
+        border: 1px solid #f5a5a5;
+        border-left: 4px solid #e74c3c;
+        border-radius: 4px;
+        padding: 10px 14px;
+        margin-bottom: 16px;
+        font-size: 13px;
+        color: #c0392b;
+      }
+      .alert-success {
+        background: #f0fff4;
+        border: 1px solid #a5d6b0;
+        border-left: 4px solid #27ae60;
+        border-radius: 4px;
+        padding: 10px 14px;
+        margin-bottom: 16px;
+        font-size: 13px;
+        color: #1e8449;
+      }
+      .stat-row {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+      .stat-card {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 14px 18px;
+        flex: 1;
+        min-width: 150px;
+        text-align: center;
+      }
+      .stat-card .angka {
+        font-size: 28px;
+        font-weight: bold;
+        color: #2c6fad;
+      }
+      .stat-card .label {
+        font-size: 12px;
+        color: #888;
+        margin-top: 4px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th {
+        background: #f0f0f0;
+        padding: 9px 12px;
+        text-align: left;
+        border: 1px solid #ddd;
+        font-weight: bold;
+      }
+      td {
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        vertical-align: middle;
+      }
+      tr:nth-child(even) td {
+        background: #fafafa;
+      }
+      tr:hover td {
+        background: #f0f6ff;
+      }
+      .stok-kritis {
+        color: #e74c3c;
+        font-weight: bold;
+      }
+      .stok-aman {
+        color: #27ae60;
+      }
+      .tag-menipis {
+        background: #e74c3c;
+        color: white;
+        font-size: 10px;
+        padding: 2px 6px;
+        border-radius: 3px;
+        margin-left: 4px;
+      }
+      .form-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+        min-width: 150px;
+      }
+      label {
+        font-size: 12px;
+        color: #555;
+        font-weight: bold;
+      }
+      input,
+      select {
+        padding: 8px 10px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        font-size: 13px;
+        font-family: Arial, sans-serif;
+      }
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: #2c6fad;
+      }
+      input.error,
+      select.error {
+        border-color: #e74c3c;
+      }
+      .error-msg {
+        font-size: 11px;
+        color: #e74c3c;
+      }
+      .btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 13px;
+        font-family: Arial, sans-serif;
+      }
+      .btn-primary {
+        background: #2c6fad;
+        color: white;
+      }
+      .btn-primary:hover {
+        background: #245d91;
+      }
+      .btn-danger {
+        background: #e74c3c;
+        color: white;
+      }
+      .btn-danger:hover {
+        background: #c0392b;
+      }
+      .btn-sm {
+        padding: 5px 10px;
+        font-size: 12px;
+      }
+      .modal-bg {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 100;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-bg.open {
+        display: flex;
+      }
+      .modal {
+        background: white;
+        border-radius: 4px;
+        padding: 24px;
+        width: 360px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      }
+      .modal h3 {
+        margin: 0 0 12px 0;
+        font-size: 15px;
+      }
+      .modal p {
+        font-size: 13px;
+        color: #555;
+        margin-bottom: 18px;
+      }
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+      .bar-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+        font-size: 12px;
+      }
+      .bar-label {
+        width: 160px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .bar-bg {
+        flex: 1;
+        background: #eee;
+        border-radius: 3px;
+        height: 14px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        background: #2c6fad;
+        border-radius: 3px;
+      }
+      .bar-val {
+        width: 40px;
+        text-align: right;
+        color: #555;
+      }
+      .kosong {
+        text-align: center;
+        color: #aaa;
+        padding: 24px;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>Sistem Inventaris Toko Retail</h1>
+      <span style="font-size: 12px">Laptop &amp; Smartphone</span>
+    </div>
+
+    <div class="nav">
+      <button class="active" onclick="showPage('dashboard', this)">
+        Dashboard
+      </button>
+      <button onclick="showPage('produk', this)">Data Produk</button>
+      <button onclick="showPage('transaksi', this)">Transaksi</button>
+      <button onclick="showPage('riwayat', this)">Riwayat</button>
+    </div>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <div id="page-dashboard" class="page active">
+        <div id="alert-menipis"></div>
+        <div class="stat-row">
+          <div class="stat-card">
+            <div class="angka" id="s-total">-</div>
+            <div class="label">Total Produk</div>
+          </div>
+          <div class="stat-card">
+            <div class="angka" id="s-stok">-</div>
+            <div class="label">Total Stok</div>
+          </div>
+          <div class="stat-card">
+            <div class="angka stok-kritis" id="s-kritis">-</div>
+            <div class="label">Stok Menipis</div>
+          </div>
+          <div class="stat-card">
+            <div class="angka" id="s-nilai" style="font-size: 16px">-</div>
+            <div class="label">Nilai Inventaris</div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap">
+          <div class="box" style="flex: 1; min-width: 280px">
+            <h3>Produk Stok Kritis (kurang dari 5 unit)</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Produk</th>
+                  <th>Jenis</th>
+                  <th>Stok</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-kritis">
+                <tr>
+                  <td colspan="3" class="kosong">Memuat...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="box" style="flex: 1; min-width: 280px">
+            <h3>Rekap Penjualan per Produk</h3>
+            <div id="rekap-bar"><div class="kosong">Belum ada data.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DATA PRODUK -->
+      <div id="page-produk" class="page">
+        <div id="notif-produk"></div>
+        <div class="box">
+          <h3>Tambah Produk Baru</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nama Produk</label>
+              <input type="text" id="p-nama" placeholder="Nama produk" />
+              <span class="error-msg" id="err-nama"></span>
+            </div>
+            <div class="form-group" style="max-width: 160px">
+              <label>Jenis</label>
+              <select id="p-jenis">
+                <option value="">-- Pilih --</option>
+                <option value="Laptop">Laptop</option>
+                <option value="Smartphone">Smartphone</option>
+              </select>
+              <span class="error-msg" id="err-jenis"></span>
+            </div>
+            <div class="form-group" style="max-width: 110px">
+              <label>Stok Awal</label>
+              <input type="number" id="p-stok" placeholder="0" min="0" />
+              <span class="error-msg" id="err-stok"></span>
+            </div>
+            <div class="form-group" style="max-width: 160px">
+              <label>Harga (Rp)</label>
+              <input type="number" id="p-harga" placeholder="0" min="1" />
+              <span class="error-msg" id="err-harga"></span>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="tambahProduk()">
+            Tambah Produk
+          </button>
+        </div>
+        <div class="box">
+          <h3>Daftar Produk</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Produk</th>
+                <th>Jenis</th>
+                <th>Stok</th>
+                <th>Harga</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-produk">
+              <tr>
+                <td colspan="6" class="kosong">Memuat...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TRANSAKSI -->
+      <div id="page-transaksi" class="page">
+        <div id="notif-transaksi"></div>
+        <div class="box" style="max-width: 500px">
+          <h3>Pengurangan Stok</h3>
+          <div class="form-row" style="flex-direction: column">
+            <div class="form-group">
+              <label>Produk</label>
+              <select id="t-produk" onchange="updateInfoStok()">
+                <option value="">-- Pilih Produk --</option>
+              </select>
+              <span class="error-msg" id="err-t-produk"></span>
+            </div>
+            <div
+              id="info-stok"
+              style="font-size: 12px; color: #555; margin-top: -6px"
+            ></div>
+            <div class="form-group">
+              <label>Jumlah Dikurangi</label>
+              <input type="number" id="t-jumlah" placeholder="0" min="1" />
+              <span class="error-msg" id="err-t-jumlah"></span>
+            </div>
+            <div class="form-group">
+              <label>Keterangan</label>
+              <input type="text" id="t-ket" placeholder="Contoh: Penjualan" />
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="lakukanTransaksi()">
+            Proses Transaksi
+          </button>
+        </div>
+      </div>
+
+      <!-- RIWAYAT -->
+      <div id="page-riwayat" class="page">
+        <div class="box">
+          <h3>Riwayat Transaksi</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Produk</th>
+                <th>Jenis</th>
+                <th>Jumlah</th>
+                <th>Keterangan</th>
+                <th>Tanggal</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-riwayat">
+              <tr>
+                <td colspan="6" class="kosong">Memuat...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL HAPUS -->
+    <div class="modal-bg" id="modal-hapus">
+      <div class="modal">
+        <h3>Konfirmasi Hapus</h3>
+        <p>
+          Yakin ingin menghapus produk <strong id="modal-nama"></strong>? Data
+          tidak dapat dikembalikan.
+        </p>
+        <div class="modal-actions">
+          <button
+            class="btn"
+            style="background: #eee; color: #333"
+            onclick="tutupModal()"
+          >
+            Batal
+          </button>
+          <button class="btn btn-danger" onclick="konfirmasiHapus()">
+            Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API = "api.php";
+      let produkList = [];
+      let hapusId = null;
+
+      function showPage(id, btn) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".nav button")
+          .forEach((b) => b.classList.remove("active"));
+        document.getElementById("page-" + id).classList.add("active");
+        btn.classList.add("active");
+        if (id === "dashboard") loadDashboard();
+        if (id === "produk") loadProduk();
+        if (id === "transaksi") loadDropdown();
+        if (id === "riwayat") loadRiwayat();
+      }
+
+      async function api(action, body = {}) {
+        const form = new FormData();
+        form.append("action", action);
+        for (const [k, v] of Object.entries(body)) form.append(k, v);
+        const r = await fetch(API, { method: "POST", body: form });
+        return r.json();
+      }
+
+      function rupiah(n) {
+        return "Rp " + Number(n).toLocaleString("id-ID");
+      }
+      function tgl(s) {
+        return new Date(s).toLocaleString("id-ID", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      function notif(elId, pesan, tipe = "success") {
+        document.getElementById(elId).innerHTML =
+          '<div class="alert-' + tipe + '">' + pesan + "</div>";
+        setTimeout(() => (document.getElementById(elId).innerHTML = ""), 4000);
+      }
+
+      async function loadDashboard() {
+        const res = await api("dashboard");
+        if (!res.sukses) return;
+        const { ringkasan_stok, stok_menipis, rekap_transaksi } = res.data;
+
+        const alertEl = document.getElementById("alert-menipis");
+        if (stok_menipis.length > 0) {
+          const daftar = stok_menipis
+            .map((p) => "<b>" + p.nama + "</b> (" + p.stok + " unit)")
+            .join(", ");
+          alertEl.innerHTML =
+            '<div class="alert-danger"><b>Peringatan: Stok Menipis!</b><br>Produk berikut memiliki stok di bawah 5 unit: ' +
+            daftar +
+            "</div>";
+        } else {
+          alertEl.innerHTML = "";
+        }
+
+        let totalProduk = 0,
+          totalStok = 0,
+          totalNilai = 0;
+        ringkasan_stok.forEach((r) => {
+          totalProduk += parseInt(r.jumlah_produk);
+          totalStok += parseInt(r.total_stok);
+          totalNilai += parseFloat(r.nilai_inventaris);
+        });
+        document.getElementById("s-total").textContent = totalProduk;
+        document.getElementById("s-stok").textContent = totalStok;
+        document.getElementById("s-kritis").textContent = stok_menipis.length;
+        document.getElementById("s-nilai").textContent = rupiah(totalNilai);
+
+        const tbK = document.getElementById("tbody-kritis");
+        if (stok_menipis.length === 0) {
+          tbK.innerHTML =
+            '<tr><td colspan="3" class="kosong">Semua stok aman.</td></tr>';
+        } else {
+          tbK.innerHTML = stok_menipis
+            .map(
+              (p) =>
+                "<tr><td>" +
+                p.nama +
+                "</td><td>" +
+                p.jenis +
+                '</td><td><span class="stok-kritis">' +
+                p.stok +
+                '</span> <span class="tag-menipis">MENIPIS</span></td></tr>',
+            )
+            .join("");
+        }
+
+        const max = Math.max(
+          ...rekap_transaksi.map((r) => parseInt(r.total_terjual) || 0),
+          1,
+        );
+        const rekapEl = document.getElementById("rekap-bar");
+        if (rekap_transaksi.length === 0) {
+          rekapEl.innerHTML = '<div class="kosong">Belum ada transaksi.</div>';
+        } else {
+          rekapEl.innerHTML = rekap_transaksi
+            .map((r) => {
+              const pct = ((parseInt(r.total_terjual) / max) * 100).toFixed(0);
+              return (
+                '<div class="bar-row"><div class="bar-label" title="' +
+                r.nama +
+                '">' +
+                r.nama +
+                '</div><div class="bar-bg"><div class="bar-fill" style="width:' +
+                pct +
+                '%"></div></div><div class="bar-val">' +
+                r.total_terjual +
+                "</div></div>"
+              );
+            })
+            .join("");
+        }
+      }
+
+      async function loadProduk() {
+        const res = await api("get_produk");
+        if (!res.sukses) return;
+        produkList = res.data;
+        const tb = document.getElementById("tbody-produk");
+        if (produkList.length === 0) {
+          tb.innerHTML =
+            '<tr><td colspan="6" class="kosong">Belum ada produk.</td></tr>';
+          return;
+        }
+        tb.innerHTML = produkList
+          .map((p, i) => {
+            const kritis = parseInt(p.stok) < 5;
+            return (
+              "<tr><td>" +
+              (i + 1) +
+              "</td><td>" +
+              p.nama +
+              "</td><td>" +
+              p.jenis +
+              '</td><td class="' +
+              (kritis ? "stok-kritis" : "stok-aman") +
+              '">' +
+              p.stok +
+              (kritis ? ' <span class="tag-menipis">MENIPIS</span>' : "") +
+              "</td><td>" +
+              rupiah(p.harga) +
+              '</td><td><button class="btn btn-danger btn-sm" onclick="bukaHapus(' +
+              p.id +
+              ",'" +
+              p.nama.replace(/'/g, "\\'") +
+              "')\">Hapus</button></td></tr>"
+            );
+          })
+          .join("");
+      }
+
+      function bersihkanError() {
+        ["nama", "jenis", "stok", "harga"].forEach((f) => {
+          document.getElementById("err-" + f).textContent = "";
+          const el = document.getElementById("p-" + f);
+          if (el) el.classList.remove("error");
+        });
+      }
+
+      async function tambahProduk() {
+        bersihkanError();
+        const nama = document.getElementById("p-nama").value.trim();
+        const jenis = document.getElementById("p-jenis").value;
+        const stok = document.getElementById("p-stok").value;
+        const harga = document.getElementById("p-harga").value;
+
+        let ok = true;
+        if (!nama) {
+          document.getElementById("err-nama").textContent = "Nama wajib diisi.";
+          document.getElementById("p-nama").classList.add("error");
+          ok = false;
+        }
+        if (!jenis) {
+          document.getElementById("err-jenis").textContent =
+            "Pilih jenis produk.";
+          document.getElementById("p-jenis").classList.add("error");
+          ok = false;
+        }
+        if (stok === "" || parseInt(stok) < 0) {
+          document.getElementById("err-stok").textContent =
+            "Stok tidak boleh kosong atau negatif.";
+          document.getElementById("p-stok").classList.add("error");
+          ok = false;
+        }
+        if (!harga || parseFloat(harga) <= 0) {
+          document.getElementById("err-harga").textContent =
+            "Harga harus lebih dari 0.";
+          document.getElementById("p-harga").classList.add("error");
+          ok = false;
+        }
+        if (!ok) return;
+
+        const res = await api("tambah_produk", { nama, jenis, stok, harga });
+        if (res.sukses) {
+          notif("notif-produk", "Produk berhasil ditambahkan.");
+          ["p-nama", "p-stok", "p-harga"].forEach(
+            (id) => (document.getElementById(id).value = ""),
+          );
+          document.getElementById("p-jenis").value = "";
+          loadProduk();
+        } else {
+          notif("notif-produk", res.pesan, "danger");
+        }
+      }
+
+      function bukaHapus(id, nama) {
+        hapusId = id;
+        document.getElementById("modal-nama").textContent = nama;
+        document.getElementById("modal-hapus").classList.add("open");
+      }
+      function tutupModal() {
+        hapusId = null;
+        document.getElementById("modal-hapus").classList.remove("open");
+      }
+      async function konfirmasiHapus() {
+        if (!hapusId) return;
+        const res = await api("hapus_produk", { id: hapusId });
+        tutupModal();
+        if (res.sukses) {
+          notif("notif-produk", "Produk berhasil dihapus.");
+          loadProduk();
+        } else notif("notif-produk", res.pesan, "danger");
+      }
+
+      async function loadDropdown() {
+        const res = await api("get_produk");
+        if (!res.sukses) return;
+        produkList = res.data;
+        const sel = document.getElementById("t-produk");
+        sel.innerHTML =
+          '<option value="">-- Pilih Produk --</option>' +
+          produkList
+            .map(
+              (p) =>
+                '<option value="' +
+                p.id +
+                '" data-stok="' +
+                p.stok +
+                '">' +
+                p.nama +
+                " (" +
+                p.jenis +
+                ")</option>",
+            )
+            .join("");
+        document.getElementById("info-stok").textContent = "";
+      }
+
+      function updateInfoStok() {
+        const sel = document.getElementById("t-produk");
+        const opt = sel.options[sel.selectedIndex];
+        const stok = opt.dataset.stok;
+        document.getElementById("info-stok").textContent =
+          stok !== undefined ? "Stok tersedia: " + stok + " unit" : "";
+      }
+
+      async function lakukanTransaksi() {
+        const produkId = document.getElementById("t-produk").value;
+        const jumlah = document.getElementById("t-jumlah").value;
+        const ket = document.getElementById("t-ket").value;
+
+        document.getElementById("err-t-produk").textContent = "";
+        document.getElementById("err-t-jumlah").textContent = "";
+
+        let ok = true;
+        if (!produkId) {
+          document.getElementById("err-t-produk").textContent =
+            "Pilih produk terlebih dahulu.";
+          ok = false;
+        }
+        if (!jumlah || parseInt(jumlah) <= 0) {
+          document.getElementById("err-t-jumlah").textContent =
+            "Jumlah harus lebih dari 0.";
+          ok = false;
+        }
+        if (!ok) return;
+
+        const res = await api("transaksi", {
+          produk_id: produkId,
+          jumlah,
+          keterangan: ket,
+        });
+        if (res.sukses) {
+          const d = res.data;
+          let pesan =
+            "Transaksi berhasil. Stok " +
+            d.nama_produk +
+            " sekarang: " +
+            d.stok_baru +
+            " unit.";
+          if (d.menipis) pesan += " <b>Peringatan: Stok menipis!</b>";
+          notif("notif-transaksi", pesan, d.menipis ? "danger" : "success");
+          document.getElementById("t-jumlah").value = "";
+          document.getElementById("t-ket").value = "";
+          loadDropdown();
+        } else {
+          notif("notif-transaksi", res.pesan, "danger");
+        }
+      }
+
+      async function loadRiwayat() {
+        const res = await api("get_riwayat");
+        if (!res.sukses) return;
+        const tb = document.getElementById("tbody-riwayat");
+        if (res.data.length === 0) {
+          tb.innerHTML =
+            '<tr><td colspan="6" class="kosong">Belum ada transaksi.</td></tr>';
+          return;
+        }
+        tb.innerHTML = res.data
+          .map(
+            (t, i) =>
+              "<tr><td>" +
+              (i + 1) +
+              "</td><td>" +
+              t.nama_produk +
+              "</td><td>" +
+              t.jenis +
+              '</td><td style="color:#e74c3c;font-weight:bold;">-' +
+              t.jumlah +
+              "</td><td>" +
+              (t.keterangan || "-") +
+              "</td><td>" +
+              tgl(t.tanggal) +
+              "</td></tr>",
+          )
+          .join("");
+      }
+
+      loadDashboard();
+    </script>
+  </body>
+</html>
